@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notvorrat</title>
+<meta name="theme-color" content="#d71920">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notvorrat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141517);--ink:light-dark(#17191c,#eceae6);--mut:light-dark(#5d6168,#a3a7ad);
+--band:light-dark(#d71920,#8f1217);--card:light-dark(#f3f2ef,#1f2124);--line:light-dark(#dcdad5,#33363a);
+--red:light-dark(#c4161c,#ff6b6b);--org:light-dark(#b45309,#f6a04d);
+--redbg:light-dark(#fde8e8,#3a1517);--orgbg:light-dark(#fdf0e0,#3a2812);--okbg:light-dark(#e7f0fb,#15253a);--okink:light-dark(#1d4e89,#9cc3f0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0;font-weight:800}
+h1{font-size:clamp(30px,6vw,44px)}h2{font-size:21px;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+header{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 22px}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+header p{margin:4px 0 0;opacity:.9;font-size:14px}
+.kpis{display:flex;gap:24px;flex-wrap:wrap}
+.kpi b{display:block;font-size:32px;line-height:1;font-weight:800}.kpi span{font-size:13px;opacity:.9}
+.grid{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:28px;padding:22px 0}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:14px;padding:18px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--band);border-color:var(--band);color:#fff;font-weight:600}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+.scan{width:100%;font-size:18px;font-weight:700;min-height:56px;background:var(--ink);color:var(--bg);border-color:var(--ink);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.acts .pri{flex:1}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.note{border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;display:flex;gap:10px;align-items:center}
+.note img{width:44px;height:44px;object-fit:contain;border-radius:6px;background:#fff;flex:none}
+.note.ok{background:var(--okbg);color:var(--okink)}.note.w{background:var(--orgbg);color:var(--org)}
+.alert{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:600}
+.alert.r{background:var(--redbg);color:var(--red)}.alert.o{background:var(--orgbg);color:var(--org)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.tools input{flex:1 1 200px;width:auto}.tools select{flex:0 1 220px;width:auto}
+ul.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .bar{align-self:stretch;border-radius:4px;background:var(--line)}
+.it.x .bar{background:var(--red)}.it.s .bar{background:var(--org)}
+.it .n{font-weight:600;overflow-wrap:anywhere}.it .m{font-size:14px;color:var(--mut)}.it .d{font-size:14px;font-weight:600}
+.it.x .d{color:var(--red)}.it.s .d{color:var(--org)}
+.it .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.empty{padding:30px 0;color:var(--mut)}
+section.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;padding:4px 0 40px}
+.cov div,.cat div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center}
+.cov .no{color:var(--red);font-weight:600}
+.cat{max-height:320px;overflow:auto}.cat small{display:block;color:var(--mut);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 32px)}
+.toast button{min-height:36px;background:transparent;color:var(--bg);border-color:var(--bg)}
+#scanner{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column;color:#fff}
+#scanner.on{display:flex}
+#reader{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#reader video{width:100%!important;height:auto!important;max-height:100%;object-fit:cover}
+#scanner .bot{padding:14px max(16px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px;background:#111}
+#scanner .bot .row{grid-template-columns:minmax(0,1fr) auto}
+#scanner input{background:#222;color:#fff;border-color:#444}
+#scanner button{background:#222;color:#fff;border-color:#444}
+#scanner .msg{font-size:14px;opacity:.85;text-align:center}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Notvorrat</h1><p id="st">Daten liegen auf diesem Gerät.</p></div>
+  <div class="kpis">
+    <div class="kpi"><b id="kTot">0</b><span>Produkte</span></div>
+    <div class="kpi"><b id="kSoon">0</b><span id="kSoonL">fällig in 30 Tagen</span></div>
+    <div class="kpi"><b id="kExp">0</b><span>abgelaufen</span></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+<div class="grid">
+  <form class="panel" id="f" autocomplete="off">
+    <button type="button" class="scan" id="bScan">Strichcode scannen</button>
+    <div id="lookup"></div>
+    <h2 id="fTitle" style="margin-top:14px">Neu einlagern</h2>
+    <div class="chips" id="presets" aria-label="Vorlagen"></div>
+    <label for="iName">Produkt</label>
+    <input id="iName" list="names" required placeholder="z. B. Reis">
+    <datalist id="names"></datalist>
+    <div class="row">
+      <div><label for="iQty">Anzahl</label><input id="iQty" type="number" min="0" step="any" value="1" inputmode="decimal"></div>
+      <div><label for="iUnit">Einheit</label><select id="iUnit"></select></div>
+    </div>
+    <label for="iCat">Kategorie</label><select id="iCat"></select>
+    <label for="iExp">Ablaufdatum (MHD)</label>
+    <input id="iExp" type="date">
+    <div class="chips" id="expQ" style="margin-top:6px"></div>
+    <label for="iLoc">Lagerort</label>
+    <input id="iLoc" list="locs" placeholder="z. B. Keller, Regal 2">
+    <datalist id="locs"></datalist>
+    <label for="iEan">Strichcode</label>
+    <input id="iEan" inputmode="numeric" placeholder="wird beim Scannen ausgefüllt">
+    <div class="acts">
+      <button class="pri" type="submit" id="bSave">Einlagern</button>
+      <button type="button" id="bCancel" hidden>Abbrechen</button>
+    </div>
+    <p class="hint">Nach dem Speichern bleiben Kategorie, Lagerort und Datum stehen. Produkte mit Strichcode merkt sich die App: beim nächsten Scan ist alles sofort ausgefüllt, ohne Internet.</p>
+  </form>
+
+  <div>
+    <div id="alerts"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Suchen …" aria-label="Suchen">
+      <select id="fCat" aria-label="Kategorie filtern"></select>
+    </div>
+    <div class="chips" id="fStat" style="margin-bottom:8px"></div>
+    <ul class="list" id="list"></ul>
+  </div>
+</div>
+
+<section class="more">
+  <div class="panel">
+    <h2>Benachrichtigungen</h2>
+    <div class="row">
+      <div><label for="sLead">Vorwarnung (Tage)</label><input id="sLead" type="number" min="1" max="365" value="30"></div>
+      <div><label for="sPers">Personen im Haushalt</label><input id="sPers" type="number" min="1" max="20" value="2"></div>
+    </div>
+    <div class="acts"><button type="button" class="pri" id="bNotif">Benachrichtigungen erlauben</button></div>
+    <p class="hint" id="notifInfo">Beim Öffnen der App erscheint einmal pro Tag eine Meldung, falls etwas bald abläuft.</p>
+    <label>Zuverlässige Erinnerungen über den Kalender</label>
+    <div class="acts" style="margin-top:4px"><button type="button" id="bIcs">Kalenderdatei (.ics) laden</button></div>
+    <p class="hint">Importiere die Datei im Handy-Kalender oder in Outlook: Erinnerung <span id="leadTxt">30</span> Tage vor Ablauf um 9 Uhr – auch wenn die App nie geöffnet wird.</p>
+  </div>
+  <div class="panel">
+    <h2>Abdeckung nach Empfehlung</h2>
+    <p class="hint" style="margin-top:0">Grobe Orientierung an der Bundesempfehlung (Vorrat für rund eine Woche, 9 l Wasser pro Person). Massgebend ist die aktuelle Liste des Bundes.</p>
+    <div class="cov" id="cov"></div>
+  </div>
+  <div class="panel">
+    <h2>Gemerkte Produkte</h2>
+    <p class="hint" style="margin-top:0" id="catInfo"></p>
+    <div class="cat" id="cat"></div>
+  </div>
+  <div class="panel">
+    <h2>Sichern &amp; Übertragen</h2>
+    <p class="hint" style="margin-top:0">Die Daten liegen nur auf diesem Gerät. Sichere sie regelmässig – und nutze die Sicherung, um auf ein anderes Gerät umzuziehen.</p>
+    <div class="acts">
+      <button type="button" id="bBak">Sicherung speichern</button>
+      <button type="button" id="bRes">Sicherung laden</button>
+      <button type="button" id="bCsv">Liste als CSV</button>
+      <button type="button" id="bImp">CSV importieren</button>
+    </div>
+    <input type="file" id="fileRes" accept=".json,application/json" hidden>
+    <input type="file" id="fileImp" accept=".csv,text/csv" hidden>
+    <p class="hint">CSV-Import versteht die Liste aus der früheren Notvorrat-Version (Produkt; Menge; Einheit; Kategorie; Ablaufdatum; Lagerort).</p>
+  </div>
+</section>
+<p class="hint" style="padding-bottom:30px">Produktdaten: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (Lizenz ODbL). Nur unbekannte Strichcodes werden online nachgeschlagen.</p>
+</main>
+
+<div id="scanner" role="dialog" aria-modal="true" aria-label="Scanner">
+  <div id="reader"></div>
+  <div class="bot">
+    <div class="msg" id="scanMsg">Strichcode ins Bild halten …</div>
+    <div class="row"><input id="manEan" inputmode="numeric" placeholder="Nummer von Hand eingeben" aria-label="Strichcode von Hand"><button type="button" id="bMan">OK</button></div>
+    <div class="row" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><button type="button" id="bTorch" hidden>Licht</button><button type="button" id="bClose">Schliessen</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo" hidden>Rückgängig</button></div>
+
+<script src="vendor/html5-qrcode.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
